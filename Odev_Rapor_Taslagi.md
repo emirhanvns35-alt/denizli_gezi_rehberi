@@ -4,154 +4,126 @@
 
 - **Adı Soyadı:** [Adınızı Soyadınızı Buraya Yazın]
 - **Öğrenci Numarası:** [Öğrenci Numaranızı Buraya Yazın]
-- **Bölüm/Sınıf:** [Bölüm ve Sınıf Bilginizi Yazın]
+- **Bölüm/Sınıf:** [Bölüm Bilginizi Yazın]
 - **Proje Adı:** Siber-Denizli Veri Tabanı (Fütüristik Gezi Rehberi)
-- **Proje Konusu:** Denizli ilini ve turistik yerlerini, "Siberpunk / Gelecek" temasıyla harmanlayarak tanıtan alışılmışın dışında, modern ve estetik bir mobil uygulama.
-- **GitHub Linki:** [Github Repo Linkini Buraya Ekleyin]
+- **Proje Konusu:** Denizli ilini ve turistik yerlerini, "Siberpunk / Gelecek" temasıyla harmanlayarak tanıtan modern ve estetik bir mobil rehber uygulaması.
+- **GitHub Linki:** https://github.com/emirhanvns35/denizli_gezi_rehberi
 
 ---
 
 ## 2. PROJE AMACI VE FİKRİ
 
-**Projenin Amacı:**
-Gezi rehberi denilince akla gelen "beyaz arkaplanlı sıkıcı liste" tabularını yıkmak. Denizli'yi sıradan bir turizm kenti gibi değil, sanki bir bilim kurgu filmindeki keşfedilecek gizemli bir gezegenmiş gibi sunarak uygulamayı kullananları şaşırtmak ve arayüz programlama (UI) yeteneklerimi en üst düzeyde sergilemektir.
-
 **Neden bu konuyu seçtim?**
-Denizli sahip olduğu eşsiz travertenleri (Pamukkale), antik Roma kalıntıları (Hierapolis) ve Mars'ı andıran Salda Gölü ile zaten gerçeküstü bir yer. Ben de bu hissi desteklemek için uygulamayı koyu tema (Dark Mode), parlayan neon renkler (Cyan, Purple), bulanık cam efektleri (Glassmorphism) ve sinematik geçişler (Hero Animations) ile donatarak tamamen eşsiz, "komple başka" bir arayüz tasarladım. Böylece hem Flutter'ı ne kadar iyi anladığımı hem de yaratıcı vizyonumu kanıtlamış oldum.
+Denizli denilince genelde akla sadece beyaz travertenler ve antik kentler geliyor. Ben bu klasik algıyı yıkmak ve Flutter'daki tasarım yeteneklerimi göstermek için "ya Denizli gelecekte bir siberpunk şehri olsaydı?" fikrinden yola çıktım. Amacım, kullanıcıya sadece bilgi vermek değil, sanki bir bilim kurgu filminin içindeymiş gibi bir deneyim sunmaktı.
+
+**Uygulama ne işe yarıyor?**
+Uygulama, Denizli'nin en önemli 6 turistik noktasını (Pamukkale, Hierapolis, Laodikya, Salda Gölü, Kaklık Mağarası ve Denizli Horozu) fütüristik bir arayüzle listeliyor. Kullanıcı her bir yerin üzerine tıkladığında o bölge hakkında detaylı teknik verilere ve tarihsel bilgilere ulaşıyor.
 
 ---
 
 ## 3. TEMEL KLASÖR YAPISI
 
-```text
-denizli_gezi_rehberi/
-│
-├── lib/
-│   ├── main.dart             # Karanlık (Dark) Tema ve Material ayarlarının merkezi
-│   └── screens/
-│       ├── ana_sayfa.dart    # Neon bulanık daireler ve Glassmorphism içeren giriş ekranı
-│       ├── liste_sayfasi.dart# Glowing (parlayan) kartlar ve Hero animasyonları barındıran liste
-│       └── detay_sayfasi.dart# Parallax efektiyle kaydırılabilir fütüristik veri okuma sayfası
-│
-├── pubspec.yaml              # Proje yapılandırmaları ve bağımlılıklar
-```
+Projemin dosya düzeni şu şekildedir:
+- **lib/**: Uygulamanın tüm kodlarının olduğu ana klasör.
+  - **main.dart**: Uygulamanın giriş noktası ve genel tema ayarları.
+  - **screens/**: Ekran dosyalarımın bulunduğu klasör.
+    - **ana_sayfa.dart**: Neon efektli giriş ekranı.
+    - **liste_sayfasi.dart**: Kartlardan oluşan veri tabanı ekranı.
+    - **detay_sayfasi.dart**: Bilgilerin okunduğu detay ekranı.
+- **assets/images/**: Uygulamada kullandığım tüm yerel fotoğrafların bulunduğu klasör.
+- **pubspec.yaml**: Proje bağımlılıkları ve asset tanımlamalarının yapıldığı yer.
 
 ---
 
 ## 4. KOD BLOKLARI VE TEKNİK AÇIKLAMALAR
 
-### 4.1. `ana_sayfa.dart` (Glassmorphism ve Stack Mimarisi)
+### 4.1. main.dart (Tema ve Başlangıç Ayarları)
+Bu dosyada uygulamamın genel kimliğini belirledim.
 
 ```dart
-// (Kodun önemli kısımları)
-body: Stack(
-  children: [
-    // Arkaplan şekilleri
-    Positioned(
-      top: -100, left: -100,
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.cyanAccent.withOpacity(0.2),
-          boxShadow: const [BoxShadow(color: Colors.cyanAccent, blurRadius: 100)]
-        ),
-      ),
-    ),
-    // Cam Efekti (Glassmorphism)
-    ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-        child: Container(
-          color: Colors.white.withOpacity(0.05),
-          child: Text('Antik çağların büyüleyici atmosferini...'),
-        ),
-      ),
-    ),
-  ]
-)
+// Neden MaterialApp ve Theme kullandım?
+// Uygulamanın her sayfasında tek tek renk ayarlamak yerine, MaterialApp içinde 
+// darkTheme tanımladım. Böylece scaffoldBackgroundColor ile tüm sayfaların 
+// arkaplanını tek seferde siberpunk laciverti yaptım.
+return MaterialApp(
+  title: 'Neon Denizli Rehberi',
+  debugShowCheckedModeBanner: false, // O çirkin debug bandını kaldırmak için kullandım.
+  themeMode: ThemeMode.dark,
+  darkTheme: ThemeData(
+    brightness: Brightness.dark,
+    primaryColor: Colors.cyanAccent, // Neon turkuazı ana vurgu rengim yaptım.
+  ),
+  home: const AnaSayfa(), // İlk açılacak sayfamız.
+);
 ```
 
-**Kendi Açıklamam:**
-Uygulamaya girer girmez kullanıcının etkilenmesi gerekiyordu. Düz bir renk veya resim yerine `Stack` kullanarak arka plana neon renklerde parlayan bulanık daireler ekledim. Ortadaki metin kutusunu ise sıradan bir `Container` yapmak yerine, arkasındaki renkleri buzlu camın arkasından gösteriyormuş gibi yapan `BackdropFilter` (Glassmorphism) efektiyle kapladım. Ortaya çıkan derinlik hissi uygulamanın siberpunk ruhunu yansıtıyor. Sayfa geçişini ise yine `Navigator.push` ile sağladım.
-
----
-
-### 4.2. `liste_sayfasi.dart` (ListView.separated ve Glowing Cards)
+### 4.2. ana_sayfa.dart (Giriş Ekranı ve Glassmorphism)
+Kullanıcıyı etkileyen ilk ekran burası.
 
 ```dart
-body: ListView.separated(
-  itemCount: veriler.length,
-  separatorBuilder: (context, index) => const SizedBox(height: 25),
-  itemBuilder: (context, index) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) => DetaySayfasi(veri: yer, glow: glowColor)));
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFF1A1A24),
-          border: Border.all(color: glowColor.withOpacity(0.5), width: 2),
-          boxShadow: [BoxShadow(color: glowColor.withOpacity(0.2), blurRadius: 20)],
-        ),
-        child: Hero(
-          tag: 'resim_${yer['id']}',
-          child: Image.network(yer['resim']),
-        )
-      )
-    );
-  }
-)
+// Neden Stack kullandım?
+// Arkaplana resmi koyup üzerine de neon daireleri ve yazıları eklemek için Stack widget'ı 
+// şarttı. Widget'ları üst üste bindirerek derinlik hissi yarattım.
+
+// Neden BackdropFilter (Glassmorphism) seçtim?
+// Ortadaki metin kutusunu buzlu cam gibi yapmak istedim. BackdropFilter sayesinde 
+// arkadaki resmi hafif bulanıklaştırarak modern bir görüntü elde ettim.
+
+// Navigasyon nasıl çalışıyor?
+onPressed: () {
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => const ListeSayfasi()),
+  );
+}
+// Navigator.push kullanarak kullanıcıyı liste sayfasına "itiyorum".
 ```
 
-**Kendi Açıklamam:**
-Verileri hocamızın şart koştuğu gibi listelemek için `ListView.separated` kullandım. Her kart sıradan bir kutu olmak yerine `border` ve `boxShadow` kullanılarak sanki karanlıkta etrafına neon ışık saçıyormuş gibi tasarlandı. Resimleri `Hero` widget'ı ile sardım. Bu çok önemli bir detay çünkü bir karta tıklandığında resim aniden diğer sayfada belirmiyor, bunun yerine uçarak ve büyüyerek muazzam bir animasyonla detay sayfasına yerleşiyor.
-
----
-
-### 4.3. `detay_sayfasi.dart` (SliverAppBar ve Fütüristik Metin Okuma)
+### 4.3. liste_sayfasi.dart (ListView ve Kart Tasarımı)
+Burada verileri düzenli bir sırada gösteriyoruz.
 
 ```dart
-body: CustomScrollView(
-  slivers: [
-    SliverAppBar(
-      expandedHeight: 400.0,
-      pinned: true,
-      flexibleSpace: FlexibleSpaceBar(
-        title: Text(veri['baslik'], style: TextStyle(shadows: [Shadow(color: glow, blurRadius: 15)])),
-        background: Hero(
-          tag: 'resim_${veri['id']}',
-          child: Stack(
-            children: [
-              Image.network(veri['resim']),
-              // Tarama çizgileri efekti
-              Container(decoration: BoxDecoration(gradient: LinearGradient(...))),
-            ]
-          )
-        ),
-      ),
-    ),
-    // İçerik ve Navigator.pop
-  ]
-)
+// Neden ListView.separated kullandım?
+// Verilerim 6 taneydi ve alt alta kaydırılabilir olması gerekiyordu. 
+// "separated" versiyonunu seçtim çünkü her kart arasına SizedBox ile 
+// standart boşluklar koymak ListView içinde çok daha kolay.
+
+// Neden Hero widget'ı kullandım?
+// Bir karta tıklandığında resmin diğer sayfaya uçarak geçmesini istedim. 
+// Bu, uygulamanın premium hissetmesini sağlayan en önemli detay oldu.
+
+// Neden BoxDecoration kullandım?
+// Kartların etrafına neon ışık (boxShadow) ve ince kenarlık (border) 
+// eklemek için kullandım. Bu sayede kartlar karanlıkta parlıyormuş gibi göründü.
 ```
 
-**Kendi Açıklamam:**
-Detay sayfasında kullanıcı sadece bilgi okumuyor, sanki bir veri tabanına sızmış gibi hissediyor. `SliverAppBar` kullanarak ekranın yarısını devasa bir resme ayırdım ve aşağı kaydırdıkça bu resmin yok olmasını (parallax) sağladım. Resmin üstüne tarama çizgileri efekti (gradient) atarak atmosferi güçlendirdim. 
+### 4.4. detay_sayfasi.dart (SliverAppBar ve Detaylar)
+Kullanıcının veri okuduğu son durak.
 
-En altta ise "Geri Dön" yazmak yerine temaya uygun olarak "BAĞLANTIYI KES" yazan özel tasarım bir buton oluşturdum. Bu butona tıklandığında `Navigator.pop(context)` devreye giriyor ve veri tabanından çıkış yapılıyor.
+```dart
+// Neden CustomScrollView ve SliverAppBar kullandım?
+// Sayfayı aşağı kaydırdıkça resmin küçülüp başlığın üste yapışmasını (parallax) 
+// istedim. Standart AppBar ile bu dinamik görüntüyü yakalamak imkansızdı.
+
+// Neden Navigator.pop kullandım?
+// Kullanıcı işini bitirdiğinde "BAĞLANTIYI KES" butonuna basarak 
+// yığındaki en üst sayfayı atıyor ve bir önceki ekrana güvenli bir şekilde dönüyor.
+```
 
 ---
 
 ## 5. EKRAN GÖRÜNTÜLERİ
 
-> **Not:** Uygulama tamamen baştan ve yepyeni bir siberpunk temasıyla kodlandı. Lütfen uygulamayı tarayıcıda açın ve bu 3 muazzam sayfanın yepyeni ekran görüntülerini alıp bu alana yerleştirin!
+1. **Ana Sayfa: Gelecekten Bir Bakış**
+![Ana Sayfa](screenshots/ansayfa.png)
 
-1. **Ana Sayfa (Gelecekten Bir Bakış)**
-   *[Buraya görsel gelecek]*
+2. **Veri Tabanı: Liste Sayfası**
+![Liste Sayfası](screenshots/liste.png)
 
-2. **Veri Tabanı Listesi (Glowing Cards)**
-   *[Buraya görsel gelecek]*
+3. **Detay Sayfası: Veri Analizi**
+![Detay Sayfası](screenshots/detay.png)
 
-3. **Detay Sayfası (Dosya Okuma Arayüzü)**
-   *[Buraya görsel gelecek]*
+---
+
+## 6. SONUÇ VE ÖĞRENİLENLER
+Bu projeyi geliştirirken Flutter'da sadece widget kullanmayı değil, aynı zamanda kullanıcı deneyimini (UX) tasarlamayı öğrendim. `Stack` mimarisi ile katmanlı tasarımları, `Hero` ile akıcı animasyonları ve `Sliver` yapıları ile profesyonel kaydırma efektlerini uygulama şansım oldu. En önemlisi, yazdığım kodun her satırının bir amacı olması gerektiğini kavradım.
